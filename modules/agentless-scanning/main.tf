@@ -14,7 +14,7 @@ locals {
   ])) : toset([])
 
   # The validation of var.input_dspm_access_scopes repeats this list: validations cannot read locals before Terraform 1.9
-  dspm_resource_types = ["blob_storage", "table_storage", "azure_files", "virtual_machines", "azure_sql"]
+  dspm_resource_types = ["blob_storage", "table_storage", "azure_files", "virtual_machines", "azure_sql", "postgresql_flexible"]
 
   # Every scope is false when DSPM is disabled; omitted or null scopes default to true
   resolved_dspm_access_scopes = {
@@ -121,6 +121,14 @@ locals {
       "Microsoft.Sql/servers/privateEndpointConnectionsApproval/action",
       "Microsoft.Sql/servers/delete",
       "Microsoft.Sql/servers/databases/delete",
+    ]
+    dspm_postgresql_flexible_subscription_access_actions = [
+      "Microsoft.DBforPostgreSQL/flexibleServers/write",
+    ]
+    dspm_postgresql_flexible_host_rg_access_actions = [
+      "Microsoft.DBforPostgreSQL/flexibleServers/delete",
+      "Microsoft.DBforPostgreSQL/flexibleServers/administrators/write",
+      "Microsoft.DBforPostgreSQL/flexibleServers/privateEndpointConnectionsApproval/action",
     ]
   }
 }

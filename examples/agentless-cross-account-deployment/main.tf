@@ -16,11 +16,12 @@ locals {
   # Optional: DSPM resource types to apply permissions for. Omitted resource types default to true.
   # Use the same value for the registration and every agentless scanning subscription module.
   dspm_access_scopes = {
-    blob_storage     = true
-    table_storage    = true
-    azure_files      = true
-    virtual_machines = true
-    azure_sql        = true
+    blob_storage        = true
+    table_storage       = true
+    azure_files         = true
+    virtual_machines    = true
+    azure_sql           = true
+    postgresql_flexible = true
   }
 
   # Optional: Resource naming customization
