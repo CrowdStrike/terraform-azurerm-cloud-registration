@@ -168,7 +168,8 @@ module "crowdstrike_azure_registration" {
   #   "df021288-bdef-4463-88db-98f22de89214", # User.Read.All
   #   "dbb9058a-0e50-45d7-ae91-66909b5d4664", # Domain.Read.All
   #   "b0afded3-3588-46d8-8b3d-9842eff778da", # AuditLog.Read.All
-  #   "7438b122-aefc-4978-80ed-43db9fcc7715"  # Device.Read.All
+  #   "7438b122-aefc-4978-80ed-43db9fcc7715", # Device.Read.All
+  #   "81b4724a-58aa-41c1-8a55-84ef97466587"  # DelegatedPermissionGrant.Read.All
   # ]
 
   # Optional: Resource naming customization
