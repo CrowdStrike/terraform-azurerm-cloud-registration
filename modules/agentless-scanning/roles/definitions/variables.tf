@@ -94,5 +94,7 @@ variable "role_actions" {
     rg_scanner_actions                                   = list(string)
     dspm_azure_sql_subscription_access_actions           = list(string)
     dspm_azure_sql_host_rg_access_actions                = list(string)
+    dspm_postgresql_flexible_subscription_access_actions = list(string)
+    dspm_postgresql_flexible_host_rg_access_actions      = list(string)
   })
 }

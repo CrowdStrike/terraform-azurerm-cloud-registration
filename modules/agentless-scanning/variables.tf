@@ -101,15 +101,15 @@ variable "input_enable_dspm" {
 }
 
 variable "input_dspm_access_scopes" {
-  description = "DSPM resource types to apply permissions for: `blob_storage`, `table_storage`, `azure_files`, `virtual_machines`, `azure_sql`. Omitted resource types default to `true`. Takes effect only when `input_enable_dspm` is `true`. Use the same value in the host and every target subscription."
+  description = "DSPM resource types to apply permissions for: `blob_storage`, `table_storage`, `azure_files`, `virtual_machines`, `azure_sql`, `postgresql_flexible`. Omitted resource types default to `true`. Takes effect only when `input_enable_dspm` is `true`. Use the same value in the host and every target subscription."
   type        = map(bool)
   default     = {}
   nullable    = false
 
   validation {
     # Repeats local.dspm_resource_types in main.tf: validations cannot read locals before Terraform 1.9
-    condition     = alltrue([for resource_type in keys(var.input_dspm_access_scopes) : contains(["blob_storage", "table_storage", "azure_files", "virtual_machines", "azure_sql"], resource_type)])
-    error_message = "'dspm_access_scopes' ('input_dspm_access_scopes' in the agentless-scanning module) keys must be one of: blob_storage, table_storage, azure_files, virtual_machines, azure_sql."
+    condition     = alltrue([for resource_type in keys(var.input_dspm_access_scopes) : contains(["blob_storage", "table_storage", "azure_files", "virtual_machines", "azure_sql", "postgresql_flexible"], resource_type)])
+    error_message = "'dspm_access_scopes' ('input_dspm_access_scopes' in the agentless-scanning module) keys must be one of: blob_storage, table_storage, azure_files, virtual_machines, azure_sql, postgresql_flexible."
   }
 }
 

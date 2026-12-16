@@ -142,15 +142,15 @@ variable "enable_dspm" {
 }
 
 variable "dspm_access_scopes" {
-  description = "DSPM resource types to apply permissions for: `blob_storage`, `table_storage`, `azure_files`, `virtual_machines`, `azure_sql`. Omitted resource types default to `true`. Takes effect only when `enable_dspm` is `true`."
+  description = "DSPM resource types to apply permissions for: `blob_storage`, `table_storage`, `azure_files`, `virtual_machines`, `azure_sql`, `postgresql_flexible`. Omitted resource types default to `true`. Takes effect only when `enable_dspm` is `true`."
   type        = map(bool)
   default     = {}
   nullable    = false
 
   validation {
     # Repeats local.dspm_resource_types in modules/agentless-scanning/main.tf, which this module cannot read
-    condition     = alltrue([for resource_type in keys(var.dspm_access_scopes) : contains(["blob_storage", "table_storage", "azure_files", "virtual_machines", "azure_sql"], resource_type)])
-    error_message = "'dspm_access_scopes' keys must be one of: blob_storage, table_storage, azure_files, virtual_machines, azure_sql."
+    condition     = alltrue([for resource_type in keys(var.dspm_access_scopes) : contains(["blob_storage", "table_storage", "azure_files", "virtual_machines", "azure_sql", "postgresql_flexible"], resource_type)])
+    error_message = "'dspm_access_scopes' keys must be one of: blob_storage, table_storage, azure_files, virtual_machines, azure_sql, postgresql_flexible."
   }
 }
 
