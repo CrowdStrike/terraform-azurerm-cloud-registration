@@ -112,6 +112,7 @@ locals {
     ]
     rg_scanner_actions = [
       "Microsoft.Compute/virtualMachines/attachDetachDataDisks/action",
+      "Microsoft.Compute/disks/write",
     ]
     dspm_azure_sql_subscription_access_actions = [
       "Microsoft.Sql/servers/databases/write",
