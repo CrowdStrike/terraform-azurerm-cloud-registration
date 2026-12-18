@@ -30,7 +30,7 @@ The module supports two main log types:
 ## Flexibility Options
 
 This module offers flexibility in deployment:
-- Use existing Event Hub resources or create new ones
+- Use existing Event Hub resources or create new ones. For an existing Event Hub, the service principal is granted the built-in `Reader` and `Azure Event Hubs Data Receiver` roles scoped to that Event Hub only.
 - Monitor specific subscriptions or entire management groups
 - Enable or disable Activity Log and Microsoft Entra ID log collection independently
 - Customize resource naming with prefixes and suffixes
@@ -153,6 +153,7 @@ module "log_ingestion" {
 | [azurerm_monitor_diagnostic_setting.activity_log](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/monitor_diagnostic_setting) | resource |
 | [azurerm_role_assignment.activity_log_event_hub_data_receiver](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment) | resource |
 | [azurerm_role_assignment.entra_id_eventhub_data_receiver](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment) | resource |
+| [azurerm_role_assignment.existing_eventhub](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/role_assignment) | resource |
 | [random_string.eventhub_namespace](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/string) | resource |
 | [azurerm_client_config.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/data-sources/client_config) | data source |
 | [azurerm_resource_group.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/data-sources/resource_group) | data source |
