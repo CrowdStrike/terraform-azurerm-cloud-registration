@@ -27,7 +27,7 @@ locals {
     base_subscription_access_actions = [
       "Microsoft.Authorization/roleAssignments/read",
       "Microsoft.Authorization/policyDefinitions/read",
-      # Lets Azure register the resource provider when the first scanner resource of that type is created
+      # Azure registers a resource provider in the subscription a deployment stack targets when the stack creates a resource of that namespace and the caller has its register/action. Applies to every register/action in this role.
       "Microsoft.Compute/register/action",
       "Microsoft.Network/register/action",
     ]
@@ -119,7 +119,6 @@ locals {
     ]
     dspm_azure_sql_subscription_access_actions = [
       "Microsoft.Sql/servers/databases/write",
-      # Lets Azure register the resource provider when the first database copy is deployed
       "Microsoft.Sql/register/action",
     ]
     dspm_azure_sql_host_rg_access_actions = [
@@ -130,7 +129,6 @@ locals {
     ]
     dspm_postgresql_flexible_subscription_access_actions = [
       "Microsoft.DBforPostgreSQL/flexibleServers/write",
-      # Lets Azure register the resource provider when the first restored server is deployed
       "Microsoft.DBforPostgreSQL/register/action",
     ]
     dspm_postgresql_flexible_host_rg_access_actions = [
