@@ -44,7 +44,8 @@ locals {
     "df021288-bdef-4463-88db-98f22de89214", # User.Read.All (Role)
     "dbb9058a-0e50-45d7-ae91-66909b5d4664", # Domain.Read.All (Role)
     "b0afded3-3588-46d8-8b3d-9842eff778da", # AuditLog.Read.All (Role)
-    "7438b122-aefc-4978-80ed-43db9fcc7715"  # Device.Read.All (Role)
+    "7438b122-aefc-4978-80ed-43db9fcc7715", # Device.Read.All (Role)
+    "81b4724a-58aa-41c1-8a55-84ef97466587"  # DelegatedPermissionGrant.Read.All (Role)
   ]
 }
 
