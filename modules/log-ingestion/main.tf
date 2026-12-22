@@ -135,18 +135,30 @@ locals {
   activity_log_eventhub_consumer_group_name = var.activity_log_settings.enabled ? (local.should_deploy_eventhub_for_activity_log ? azurerm_eventhub_consumer_group.activity_log[0].name : var.activity_log_settings.existing_eventhub.eventhub_consumer_group_name) : ""
   entra_id_log_eventhub_id                  = var.entra_id_log_settings.enabled ? (local.should_deploy_eventhub_for_entra_id_log ? azurerm_eventhub.entra_id_log[0].id : var.entra_id_log_settings.existing_eventhub.eventhub_resource_id) : ""
   entra_id_log_eventhub_consumer_group_name = var.entra_id_log_settings.enabled ? (local.should_deploy_eventhub_for_entra_id_log ? azurerm_eventhub_consumer_group.entra_id_log[0].name : var.entra_id_log_settings.existing_eventhub.eventhub_consumer_group_name) : ""
-  # parsed_existing_activity_log_eventhub_id won't be used if activity log ingestion is not enabled or existing event hub settings for activity log ingestion are not specified
-  parsed_existing_activity_log_eventhub_id = var.activity_log_settings.enabled && !local.should_deploy_eventhub_for_activity_log ? provider::azurerm::parse_resource_id(var.activity_log_settings.existing_eventhub.eventhub_resource_id) : provider::azurerm::parse_resource_id("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-placehodler/providers/Microsoft.EventHub/namespaces/evhns-placeholder/eventhubs/evh-placehoder")
-  # parsed_existing_entra_id_log_eventhub_id won't be used if Entra ID log ingestion is not enabled or existing event hub settings for Entra ID log ingestion are not specified
-  parsed_existing_entra_id_log_eventhub_id = var.entra_id_log_settings.enabled && !local.should_deploy_eventhub_for_entra_id_log ? provider::azurerm::parse_resource_id(var.entra_id_log_settings.existing_eventhub.eventhub_resource_id) : provider::azurerm::parse_resource_id("/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-placehodler/providers/Microsoft.EventHub/namespaces/evhns-placeholder/eventhubs/evh-placehoder")
-  activity_log_eventhub_resource_group_id  = var.activity_log_settings.enabled ? (local.should_deploy_eventhub_for_activity_log ? "/subscriptions/${var.cs_infra_subscription_id}/resourceGroups/${var.resource_group_name}" : "/subscriptions/${local.parsed_existing_activity_log_eventhub_id.subscription_id}/resourceGroups/${local.parsed_existing_activity_log_eventhub_id.resource_group_name}") : ""
-  entra_id_log_eventhub_resource_group_id  = var.entra_id_log_settings.enabled ? (local.should_deploy_eventhub_for_entra_id_log ? "/subscriptions/${var.cs_infra_subscription_id}/resourceGroups/${var.resource_group_name}" : "/subscriptions/${local.parsed_existing_entra_id_log_eventhub_id.subscription_id}/resourceGroups/${local.parsed_existing_entra_id_log_eventhub_id.resource_group_name}") : ""
+
+  # Existing (customer-provided) Event Hubs, keyed by lowercased resource ID so that both log types pointing at
+  # the same Event Hub produce a single set of role assignments.
+  existing_eventhub_ids_by_key = {
+    for id in compact([
+      var.activity_log_settings.enabled && !local.should_deploy_eventhub_for_activity_log ? var.activity_log_settings.existing_eventhub.eventhub_resource_id : "",
+      var.entra_id_log_settings.enabled && !local.should_deploy_eventhub_for_entra_id_log ? var.entra_id_log_settings.existing_eventhub.eventhub_resource_id : "",
+    ]) : lower(id) => id...
+  }
+  existing_eventhub_role_assignments = merge([
+    for key, ids in local.existing_eventhub_ids_by_key : {
+      for role in [
+        "Reader",                        # health checks read the Event Hub and its consumer group via ARM
+        "Azure Event Hubs Data Receiver" # receive events over AMQP
+      ] : "${role}|${key}" => { scope = ids[0], role = role }
+    }
+  ]...)
+  cs_resource_group_id = "/subscriptions/${var.cs_infra_subscription_id}/resourceGroups/${var.resource_group_name}"
 }
 
-# Azure Event Hubs Data Receiver role assignments in the infrastructure subscription if realtime visibility feature is enable
+# Azure Event Hubs Data Receiver on the CrowdStrike resource group that holds the Event Hubs created by this module
 resource "azurerm_role_assignment" "activity_log_event_hub_data_receiver" {
-  count                            = var.activity_log_settings.enabled ? 1 : 0
-  scope                            = local.activity_log_eventhub_resource_group_id
+  count                            = local.should_deploy_eventhub_for_activity_log ? 1 : 0
+  scope                            = local.cs_resource_group_id
   role_definition_name             = "Azure Event Hubs Data Receiver"
   principal_id                     = var.app_service_principal_id
   skip_service_principal_aad_check = false
@@ -154,12 +166,24 @@ resource "azurerm_role_assignment" "activity_log_event_hub_data_receiver" {
   depends_on = [data.azurerm_resource_group.this]
 }
 
+# Only needed when the activity log Event Hub is not created by this module; otherwise the assignment above covers it
 resource "azurerm_role_assignment" "entra_id_eventhub_data_receiver" {
-  count                            = var.entra_id_log_settings.enabled && local.activity_log_eventhub_resource_group_id != local.entra_id_log_eventhub_resource_group_id ? 1 : 0
-  scope                            = local.entra_id_log_eventhub_resource_group_id
+  count                            = local.should_deploy_eventhub_for_entra_id_log && !local.should_deploy_eventhub_for_activity_log ? 1 : 0
+  scope                            = local.cs_resource_group_id
   role_definition_name             = "Azure Event Hubs Data Receiver"
   principal_id                     = var.app_service_principal_id
   skip_service_principal_aad_check = false
 
   depends_on = [data.azurerm_resource_group.this]
+}
+
+# Existing Event Hubs may be outside the registration scope, so grant Reader (for health checks) and
+# Data Receiver on each Event Hub itself rather than on its resource group.
+resource "azurerm_role_assignment" "existing_eventhub" {
+  for_each = local.existing_eventhub_role_assignments
+
+  scope                            = each.value.scope
+  role_definition_name             = each.value.role
+  principal_id                     = var.app_service_principal_id
+  skip_service_principal_aad_check = false
 }
