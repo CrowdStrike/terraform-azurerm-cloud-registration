@@ -61,8 +61,8 @@ Set a `dspm_access_scopes` attribute to `false` to leave that resource type's pe
 | `table_storage` | as above | Table read, table entity data read | — |
 | `azure_files` | as above | File share read, file data read, `readFileBackupSemantics/action` | — |
 | `virtual_machines` | Disk `beginGetAccess/action` and read, virtual machine and scale set read | — | Snapshot read, write and delete; disk write and delete |
-| `azure_sql` | `Microsoft.Sql/servers/databases/write` | — | `Microsoft.Sql/servers/write`, `Microsoft.Sql/servers/privateEndpointConnectionsApproval/action`, `Microsoft.Sql/servers/delete`, `Microsoft.Sql/servers/databases/delete` |
-| `postgresql_flexible` | `Microsoft.DBforPostgreSQL/flexibleServers/write` | — | `Microsoft.DBforPostgreSQL/flexibleServers/delete`, `Microsoft.DBforPostgreSQL/flexibleServers/administrators/write`, `Microsoft.DBforPostgreSQL/flexibleServers/privateEndpointConnectionsApproval/action` |
+| `azure_sql` | `Microsoft.Sql/servers/databases/write`, `Microsoft.Sql/register/action` | — | `Microsoft.Sql/servers/write`, `Microsoft.Sql/servers/privateEndpointConnectionsApproval/action`, `Microsoft.Sql/servers/delete`, `Microsoft.Sql/servers/databases/delete` |
+| `postgresql_flexible` | `Microsoft.DBforPostgreSQL/flexibleServers/write`, `Microsoft.DBforPostgreSQL/register/action` | — | `Microsoft.DBforPostgreSQL/flexibleServers/delete`, `Microsoft.DBforPostgreSQL/flexibleServers/administrators/write`, `Microsoft.DBforPostgreSQL/flexibleServers/privateEndpointConnectionsApproval/action` |
 
 `postgresql_flexible` grants `Microsoft.DBforPostgreSQL/flexibleServers/write` on every flexible server in the registered subscriptions. Azure checks it on the source server of a point-in-time restore, and it also allows changing a server's settings. Set `postgresql_flexible` to `false` to withhold it.
 
