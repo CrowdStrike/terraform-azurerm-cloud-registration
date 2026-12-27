@@ -31,7 +31,7 @@ locals {
     dspm_storage_account_subscription_access_actions = [
       "Microsoft.Storage/storageAccounts/read",
       "Microsoft.Storage/storageAccounts/PrivateEndpointConnectionsApproval/action",
-      "Microsoft.Storage/storageAccounts/privateEndpointConnections/write", # Reject our private link connection when a resource lock blocks deleting it
+      "Microsoft.Storage/storageAccounts/privateEndpointConnections/write",
     ]
     virtual_machines_scanning_actions = [
       "Microsoft.Compute/disks/beginGetAccess/action",
