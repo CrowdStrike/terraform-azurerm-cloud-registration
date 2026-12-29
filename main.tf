@@ -90,6 +90,8 @@ module "asset_inventory" {
   app_service_principal_id = local.service_principal_object_id
   resource_prefix          = var.resource_prefix
   resource_suffix          = var.resource_suffix
+
+  enable_cognitive_services_data_reader = var.enable_cognitive_services_data_reader
 }
 
 module "crowdstrike_resource_group" {

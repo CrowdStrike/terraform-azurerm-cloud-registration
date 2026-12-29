@@ -2,6 +2,8 @@ locals {
   subscription_scopes     = [for id in var.subscription_ids : "/subscriptions/${id}"]
   management_group_scopes = [for id in var.management_group_ids : "/providers/Microsoft.Management/managementGroups/${id}"]
   all_scopes              = concat(local.subscription_scopes, local.management_group_scopes)
+  # Reader scopes: management groups only when the tenant root is included
+  reader_scopes = contains(var.management_group_ids, var.tenant_id) ? toset(local.management_group_scopes) : toset(local.all_scopes)
 
   app_service_permissions = [
     "Microsoft.Web/sites/config/list/Action",
@@ -65,9 +67,18 @@ resource "azurerm_role_assignment" "appservice_reader_mg" {
 
 # Reader role assignments for all scopes
 resource "azurerm_role_assignment" "reader" {
-  for_each                         = contains(var.management_group_ids, var.tenant_id) ? toset(local.management_group_scopes) : toset(local.all_scopes)
+  for_each                         = local.reader_scopes
   scope                            = each.value
   role_definition_name             = "Reader"
+  principal_id                     = var.app_service_principal_id
+  skip_service_principal_aad_check = false
+}
+
+# Cognitive Services Data Reader role assignments, on the same scopes as Reader
+resource "azurerm_role_assignment" "cognitive_services_data_reader" {
+  for_each                         = var.enable_cognitive_services_data_reader ? local.reader_scopes : toset([])
+  scope                            = each.value
+  role_definition_name             = "Cognitive Services Data Reader"
   principal_id                     = var.app_service_principal_id
   skip_service_principal_aad_check = false
 }
