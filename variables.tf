@@ -168,6 +168,13 @@ variable "enable_vulnerability_scanning" {
   }
 }
 
+variable "enable_cognitive_services_data_reader" {
+  description = "Controls whether to assign the Cognitive Services Data Reader role."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 variable "agentless_scanning_locations" {
   description = "List of Azure locations (regions) where agentless scanning will be deployed."
   type        = list(string)

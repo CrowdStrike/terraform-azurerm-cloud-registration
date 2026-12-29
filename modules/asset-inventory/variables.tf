@@ -65,3 +65,10 @@ variable "resource_suffix" {
     error_message = "resource_suffix can only contain letters, numbers, and hyphens, and must end with a letter or number."
   }
 }
+
+variable "enable_cognitive_services_data_reader" {
+  type        = bool
+  default     = true
+  nullable    = false
+  description = "Controls whether to assign the Cognitive Services Data Reader role."
+}
